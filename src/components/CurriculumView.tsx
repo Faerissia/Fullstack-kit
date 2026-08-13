@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useState } from "react";
 import { useProgress, useTrackStats } from "@/lib/progress";
 import ProgressBar from "./ProgressBar";
+import TrackIcon from "./TrackIcon";
 import type { Track, Lesson } from "@/lib/types";
 
 export default function CurriculumView({
@@ -31,7 +32,7 @@ export default function CurriculumView({
       >
         <div className={`absolute inset-0 bg-gradient-to-br ${track.gradient}`} />
         <div className="relative">
-          <div className="text-5xl">{track.icon}</div>
+          <TrackIcon track={track} size="lg" onGradient />
           <h1 className="mt-4 text-3xl font-extrabold sm:text-4xl">
             {track.title}
           </h1>

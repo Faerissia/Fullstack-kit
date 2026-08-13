@@ -115,19 +115,73 @@ body {
   @apply text-brand-600 underline decoration-brand-300 underline-offset-2 hover:text-brand-700;
 }
 .prose h2 {
-  @apply mt-10 border-b border-slate-200 pb-2;
+  @apply mt-12 scroll-mt-20 border-b border-slate-200 pb-2;
 }
 .prose h3 {
-  @apply mt-8;
+  @apply mt-8 scroll-mt-20;
+}
+.prose p,
+.prose ul,
+.prose ol,
+.prose table,
+.prose blockquote,
+.prose figure {
+  @apply my-4;
 }
 .prose ul {
   @apply marker:text-slate-400;
+}
+.prose :where(ul, ol) > li {
+  @apply my-1.5;
 }
 .prose :where(ul, ol) > li::marker {
   @apply text-slate-400;
 }
 .prose blockquote {
-  @apply border-l-4 border-brand-300 bg-brand-50/60 py-1 text-slate-700;
+  @apply rounded-r-lg border-l-4 border-brand-300 bg-brand-50/70 px-4 py-3 text-slate-700;
+}
+
+/* ---------- tables: สวยและเลื่อนได้บนจอแคบ ---------- */
+.prose .table-wrap {
+  @apply my-6 overflow-x-auto rounded-xl border border-slate-200;
+  -webkit-overflow-scrolling: touch;
+}
+.prose table {
+  @apply m-0 w-full border-collapse text-sm;
+}
+.prose thead {
+  @apply bg-slate-50;
+}
+.prose thead th {
+  @apply border-b border-slate-200 px-4 py-3 text-left font-semibold text-slate-700;
+}
+.prose tbody td {
+  @apply border-b border-slate-100 px-4 py-2.5 align-top text-slate-600;
+}
+.prose tbody tr:last-child td {
+  @apply border-b-0;
+}
+.prose tbody tr:nth-child(even) {
+  @apply bg-slate-50/50;
+}
+
+/* ---------- inline brand icons (รูปใน /icons/) ---------- */
+.prose img[src*="/icons/"] {
+  @apply m-0 inline-block h-[1.15em] w-auto shrink-0 rounded-none border-0 align-[-0.225em];
+}
+
+/* ---------- tech badge ---------- */
+.tech-badge {
+  @apply inline-flex items-center gap-1.5 rounded-full border border-slate-200 bg-white px-2.5 py-1 text-sm font-medium text-slate-700 shadow-sm;
+}
+.tech-badge img {
+  @apply m-0 inline-block h-4 w-auto border-0;
+}
+.tech-badge-lg {
+  @apply gap-2 px-3 py-1.5 text-base;
+}
+.tech-badge-lg img {
+  @apply h-5;
 }
 
 /* nice scrollbar */

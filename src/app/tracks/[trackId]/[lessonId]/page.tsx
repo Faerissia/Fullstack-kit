@@ -5,6 +5,8 @@ import { getLesson } from "@/lib/content";
 import Markdown from "@/components/Markdown";
 import Quiz from "@/components/Quiz";
 import CompleteButton from "@/components/CompleteButton";
+import LessonIcon from "@/components/LessonIcon";
+import { lessonIconUrl } from "@/lib/lessonIcons";
 import type { Metadata } from "next";
 
 export function generateStaticParams() {
@@ -63,17 +65,25 @@ export default function LessonPage({
 
       {/* header */}
       <header className="mb-8">
-        <div className="flex flex-wrap items-center gap-3 text-xs font-medium text-slate-500">
-          <span className="rounded-full bg-brand-50 px-3 py-1 text-brand-600">
-            ⏱️ ~{lesson.duration} นาที
-          </span>
+        <div className="flex items-start gap-4">
+          <LessonIcon
+            iconUrl={lessonIconUrl(lesson.id)}
+            fallback={track.icon}
+          />
+          <div className="flex-1">
+            <div className="flex flex-wrap items-center gap-2 text-xs font-medium text-slate-500">
+              <span className="rounded-full bg-brand-50 px-3 py-1 text-brand-600">
+                ⏱️ ~{lesson.duration} นาที
+              </span>
+            </div>
+            <h1 className="mt-2 text-3xl font-extrabold leading-tight text-slate-900 sm:text-4xl">
+              {lesson.title}
+            </h1>
+            {lesson.description && (
+              <p className="mt-2 text-lg text-slate-500">{lesson.description}</p>
+            )}
+          </div>
         </div>
-        <h1 className="mt-3 text-3xl font-extrabold leading-tight text-slate-900 sm:text-4xl">
-          {lesson.title}
-        </h1>
-        {lesson.description && (
-          <p className="mt-3 text-lg text-slate-500">{lesson.description}</p>
-        )}
       </header>
 
       {/* content */}

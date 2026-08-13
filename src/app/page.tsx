@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { TRACKS } from "@/lib/curriculum";
 import { getLessonsForTrack } from "@/lib/content";
+import TrackIcon from "@/components/TrackIcon";
 
 function countLessons(trackId: string) {
   return getLessonsForTrack(trackId).length;
@@ -128,7 +129,7 @@ export default function HomePage() {
                   แนะนำเริ่มก่อน
                 </span>
               )}
-              <div className="text-4xl">{t.icon}</div>
+              <TrackIcon track={t} size="md" />
               <h3 className="mt-4 text-xl font-bold text-slate-900">
                 {t.title}
               </h3>

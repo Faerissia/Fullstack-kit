@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { TRACKS } from "@/lib/curriculum";
 import { getLessonsForTrack } from "@/lib/content";
+import TrackIcon from "@/components/TrackIcon";
 import type { Metadata } from "next";
 
 export const metadata: Metadata = {
@@ -33,7 +34,7 @@ export default function TracksPage() {
                 className={`absolute inset-x-0 top-0 h-1.5 bg-gradient-to-r ${t.gradient}`}
               />
               <div className="flex items-start gap-4">
-                <div className="text-4xl">{t.icon}</div>
+                <TrackIcon track={t} size="lg" />
                 <div className="flex-1">
                   <div className="flex items-center gap-2">
                     <h2 className="text-xl font-bold text-slate-900">

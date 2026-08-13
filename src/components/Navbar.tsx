@@ -7,6 +7,7 @@ import { useState } from "react";
 const links = [
   { href: "/", label: "หน้าแรก" },
   { href: "/tracks/", label: "สายเรียน" },
+  { href: "/glossary/", label: "คำศัพท์" },
   { href: "/progress/", label: "ความคืบหน้า" },
 ];
 

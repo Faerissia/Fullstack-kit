@@ -32,6 +32,8 @@ export type Track = {
   tagline: string;
   description: string;
   icon: string;
+  /** path ไอคอนแบรนด์ใน /public/icons (ถ้ามี) — ถ้าไม่มีจะใช้ icon (emoji) */
+  iconUrl?: string;
   /** tailwind gradient classes, e.g. "from-blue-500 to-indigo-600" */
   gradient: string;
   language: string;

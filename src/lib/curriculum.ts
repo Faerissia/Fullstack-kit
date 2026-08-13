@@ -37,12 +37,14 @@ export const TRACKS: Track[] = [
       },
       {
         id: "tools",
-        title: "เตรียมเครื่องมือให้พร้อม",
-        description: "ลงมือติดตั้งเครื่องมือจริง ๆ เพื่อเริ่มเขียนโค้ด",
+        title: "เตรียมเครื่องมือและทักษะให้พร้อม",
+        description: "ดูภาพรวมเครื่องมือ ลงมือติดตั้งจริง และเทคนิคเอาตัวรอดเวลาติด",
         lessons: [
+          { id: "tools-map" },
           { id: "setup-environment" },
           { id: "internet-and-web" },
           { id: "git-basics" },
+          { id: "getting-unstuck" },
         ],
       },
       {
@@ -60,6 +62,7 @@ export const TRACKS: Track[] = [
     description:
       "เริ่มจาก JavaScript พื้นฐาน → HTML/CSS → DOM → Node.js + Express → Database → React และปิดท้ายด้วยโปรเจกต์ Fullstack ของคุณเอง",
     icon: "🟨",
+    iconUrl: "/icons/javascript.svg",
     gradient: "from-yellow-400 to-amber-500",
     language: "JavaScript / TypeScript",
     modules: [
@@ -108,10 +111,11 @@ export const TRACKS: Track[] = [
       {
         id: "js-fullstack",
         title: "ประกอบร่าง Fullstack",
-        description: "รวมทุกอย่างเป็นแอปพลิเคชันสมบูรณ์",
+        description: "รวมทุกอย่างเป็นแอปพลิเคชันสมบูรณ์ และขึ้นอินเทอร์เน็ตจริง",
         lessons: [
           { id: "react-intro" },
           { id: "final-project" },
+          { id: "deploy" },
         ],
       },
     ],
@@ -123,6 +127,7 @@ export const TRACKS: Track[] = [
     description:
       "เริ่มจาก Python พื้นฐาน → ฟังก์ชันและข้อมูล → FastAPI → Database → HTML/CSS พื้นฐาน และปิดท้ายด้วยโปรเจกต์ Fullstack",
     icon: "🐍",
+    iconUrl: "/icons/python.svg",
     gradient: "from-blue-500 to-cyan-500",
     language: "Python",
     modules: [
@@ -158,10 +163,11 @@ export const TRACKS: Track[] = [
       {
         id: "py-fullstack",
         title: "ประกอบร่าง Fullstack",
-        description: "ทำความเข้าใจหน้าเว็บและรวมเป็นแอปสมบูรณ์",
+        description: "ทำความเข้าใจหน้าเว็บ รวมเป็นแอปสมบูรณ์ และขึ้นอินเทอร์เน็ตจริง",
         lessons: [
           { id: "py-html-css" },
           { id: "py-final-project" },
+          { id: "py-deploy" },
         ],
       },
     ],

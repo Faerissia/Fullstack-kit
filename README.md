@@ -5,10 +5,12 @@
 
 ## ✨ ฟีเจอร์
 
-- 🎓 **เนื้อหาครบ 35 บท** — ตั้งแต่พื้นฐานจนถึง Fullstack
+- 🎓 **เนื้อหาครบ 39 บท** — ตั้งแต่พื้นฐานจนถึง Fullstack + Deploy ขึ้นเน็ต
 - 🛤️ **3 สายเรียน** — พื้นฐาน (ทั่วไป), JavaScript Fullstack, Python Fullstack
 - 📊 **ติดตามความคืบหน้า** — บันทึกใน browser (localStorage) ไม่ต้องมีบัญชี
 - 🧠 **แบบทดสอบ (Quiz)** — ทุกบท พร้อมเฉลยและคำอธิบาย
+- 📊 **ไดอะแกรม** — ภาพประกอบด้วย Mermaid ช่วยให้เข้าใจง่าย
+- 📖 **อภิธานศัพท์** — หน้ารวมคำศัพท์พร้อมช่องค้นหา ไว้ดูตอนงง
 - 📱 **Responsive** — ใช้ได้ทั้งคอมและมือถือ
 - ⚡ **Static Site** — build ครั้งเดียว deploy ง่าย โหลดเร็ว
 - 🔒 **ล็อกด้วยรหัสผ่าน** — กันคนทั่วไปเข้า (ปลดล็อกครั้งเดียว จำในเบราว์เซอร์)
@@ -113,9 +115,9 @@ src/
 │   ├── CompleteButton.tsx
 │   └── ProgressBar.tsx
 ├── content/                    ← เนื้อหาบทเรียน (Markdown)
-│   ├── foundation/   (9 บท)
-│   ├── javascript/   (16 บท)
-│   └── python/       (10 บท)
+│   ├── foundation/   (11 บท)
+│   ├── javascript/   (17 บท)
+│   └── python/       (11 บท)
 └── lib/
     ├── types.ts                ← ประเภทข้อมูล
     ├── curriculum.ts           ← โครงหลักสูตรทั้งหมด
@@ -159,13 +161,30 @@ console.log("hi");
 
 > 💡 หากต้องการบทเรียน "ไม่มี quiz" ใส่ `noQuiz: true` ใน frontmatter
 
+### 🖼️ การใส่รูปประกอบ
+
+**ไดอะแกรม (แนะนำ):** เขียนด้วย Mermaid ใน code block ภาษา `mermaid` — จะ render เป็นรูป SVG อัตโนมัติ
+````
+```mermaid
+flowchart LR
+    A[ผู้ใช้] --> B[เซิร์ฟเวอร์]
+```
+````
+(ดูตัวอย่ามได้ในบท `foundation/tools-map`, `foundation/internet-and-web` ฯลฯ)
+
+**รูปภาพ (เช่น ภาพหน้าจอ):** วางไฟล์ใน `public/images/` แล้วเรียกใน markdown
+```markdown
+![คำอธิบาย](/images/ชื่อรูป.png)
+```
+(ดูคู่มือเพิ่มใน `public/images/README.md`)
+
 ## 🎯 หลักสูตรทั้งหมด
 
 | สาย | จำนวน | เนื้อหา |
 |---|---|---|
-| **🌱 พื้นฐาน** | 9 บท | โปรแกรมมิ่งคืออะไร, คอมพิวเตอร์, วิธีคิด, Flowchart, เครื่องมือ, Git |
-| **🟨 JavaScript** | 16 บท | JS → HTML/CSS → DOM → Node/Express → Database → React → โปรเจกต์ |
-| **🐍 Python** | 10 บท | Python → FastAPI → Database → HTML/CSS → โปรเจกต์ |
+| **🌱 พื้นฐาน** | 11 บท | โปรแกรมมิ่งคืออะไร, คอมพิวเตอร์, วิธีคิด, แผนที่เครื่องมือ, Flowchart, Git, ติดอยู่ทำยังไง |
+| **🟨 JavaScript** | 17 บท | JS → HTML/CSS → DOM → Node/Express → Database → React → โปรเจกต์ → Deploy |
+| **🐍 Python** | 11 บท | Python → FastAPI → Database → HTML/CSS → โปรเจกต์ → Deploy |
 
 ---
 

@@ -31,16 +31,19 @@ quiz:
 
 ## 1. ติดตั้ง VS Code (Code Editor)
 
-**Visual Studio Code** หรือ **VS Code** คือ editor ยอดนิยม ฟรี ใช้งานง่าย
+![VS Code](/icons/vscode.svg) **Visual Studio Code** หรือ **VS Code** คือ editor ยอดนิยม ฟรี ใช้งานง่าย
 
-- ดาวน์โหลดได้ที่: https://code.visualstudio.com
-- เลือกเวอร์ชันตามระบบปฏิบัติการ (Windows / macOS / Linux)
-- ติดตั้งตามปกติ กด Next ไปเรื่อย ๆ ได้เลย
+**วิธีติดตั้ง:**
+1. เปิดเว็บ **https://code.visualstudio.com**
+2. กดปุ่มสีฟ้าตัวใหญ่ที่เขียน **Download** (ระบบจะเลือกเวอร์ชันที่เหมาะกับเครื่องคุณให้อัตโนมัติ — Windows/macOS/Linux)
+3. เปิดไฟล์ที่ดาวน์โหลดมา กด **Next / Agree / Install** ไปเรื่อย ๆ ค่าเริ่มต้นพอ
+4. (Windows) หน้าติดตั้ง ติ๊ก **"Add 'Open with Code' action"** ไว้ด้วย จะได้คลิกขวาโฟลเดอร์แล้วเปิดด้วย VS Code ได้
 
-> 💡 หลังติดตั้ง แนะนำให้เปิดตัวเลือก "Add 'Open with Code'" ตอนติดตั้งบน Windows
-> จะได้คลิกขวาโฟลเดอร์แล้วเปิดด้วย VS Code ได้เลย
+> 💡 สำเร็จแล้วจะมีไอคอนสีฟ้า ๆ ![VS Code](/icons/vscode.svg) ปรากฏในเครื่อง
 
 ### Extension แนะนำ (ติดตั้งภายใน VS Code)
+
+เปิด VS Code → คลิกไอคอนรูปสี่เหลี่ยมซ้อน (Extensions) ด้านซ้าย → ค้นหาแล้วกด Install:
 
 - **Live Server** — ดูผล HTML แบบเรียลไทม์ (สาย JS)
 - **Python** — สนับสนุนภาษา Python (สาย Python)
@@ -90,17 +93,29 @@ quiz:
 
 ### สาย JavaScript → ติดตั้ง Node.js
 
-- ดาวน์โหลดได้ที่: https://nodejs.org
-- เลือก **LTS** (เวอร์ชันเสถียร)
-- ติดตั้งแบบค่าเริ่มต้น
-- ตรวจสอบใน terminal: `node -v` ควรแสดงเลขเวอร์ชัน (เช่น `v20.x.x`)
+![Node.js](/icons/nodedotjs.svg) **Node.js** คือตัวที่ทำให้เครื่องคุณ "รันโค้ด JavaScript" ได้
+
+**วิธีติดตั้ง:**
+1. เปิดเว็บ **https://nodejs.org**
+2. หน้าเว็บจะมีปุ่มให้เลือก 2 แบบ — กดปุ่มที่เขียน **LTS** (สีเขียว ๆ เขียนว่า "Recommended For Most Users")
+   - (LTS = เวอร์ชันเสถียร ใช้สำหรับคนส่วนใหญ่)
+3. เปิดไฟล์ที่ดาวน์โหลดมา กด Next ไปเรื่อย ๆ จนจบ
+4. ตรวจสอบว่าสำเร็จ: เปิด terminal พิมพ์ `node -v` แล้วกด Enter
+   - ถ้าเห็นเลขเวอร์ชัน เช่น `v20.11.1` แปลว่า **ใช้ได้แล้ว** ✅
 
 ### สาย Python → ติดตั้ง Python
 
-- ดาวน์โหลดได้ที่: https://www.python.org/downloads/
-- เลือกเวอร์ชันล่าสุด
-- **สำคัญมาก (Windows)**: ติ๊ก **"Add Python to PATH"** ก่อนกด Install!
-- ตรวจสอบใน terminal: `python --version` (หรือ `python3 --version`)
+![Python](/icons/python.svg) **Python** คือตัวแปลภาษา Python
+
+**วิธีติดตั้ง:**
+1. เปิดเว็บ **https://www.python.org/downloads/**
+2. กดปุ่มเหลืองที่เขียน **Download Python 3.x.x** (เลือกล่าสุดให้)
+3. เปิดไฟล์ที่ดาวน์โหลดมา
+4. **สำคัญที่สุด (Windows)**: หน้าติดตั้ง ให้ **ติ๊กถูกที่ช่อง "Add Python to PATH"** ด้านล่างก่อนกด Install!
+   - ถ้าไม่ติ๊ก จะพิมพ์คำสั่ง `python` ใน terminal ไม่ได้
+5. กด **Install Now** แล้วรอจนเสร็จ
+6. ตรวจสอบ: เปิด terminal พิมพ์ `python --version` (หรือ `python3 --version`)
+   - ถ้าเห็นเลขเวอร์ชัน เช่น `Python 3.12.x` แปลว่า **ใช้ได้แล้ว** ✅
 
 ## 4. ทดสอบว่าพร้อมแล้ว
 

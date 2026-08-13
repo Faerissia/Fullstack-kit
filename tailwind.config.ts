@@ -1,4 +1,5 @@
 import type { Config } from "tailwindcss";
+import typography from "@tailwindcss/typography";
 
 const config: Config = {
   content: [
@@ -24,24 +25,9 @@ const config: Config = {
         sans: ["var(--font-sans)", "system-ui", "sans-serif"],
         mono: ["var(--font-mono)", "ui-monospace", "monospace"],
       },
-      typography: {
-        DEFAULT: {
-          css: {
-            maxWidth: "none",
-            code: {
-              backgroundColor: "rgb(241 245 249)",
-              padding: "0.15em 0.35em",
-              borderRadius: "0.3rem",
-              fontWeight: "500",
-            },
-            "code::before": { content: '""' },
-            "code::after": { content: '""' },
-          },
-        },
-      },
     },
   },
-  plugins: [],
+  plugins: [typography],
 };
 
 export default config;
