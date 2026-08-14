@@ -11,3 +11,8 @@ services:
       # เปลี่ยนพอร์ตฝั่งโฮสต์ได้ที่นี่ (host:container)
       - "8080:80"
     restart: unless-stopped
+
+networks:
+  default:
+    external:
+      name: paoterm
