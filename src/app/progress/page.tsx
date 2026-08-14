@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { TRACKS } from "@/lib/curriculum";
 import { useProgress } from "@/lib/progress";
+import { isSyncEnabled } from "@/lib/sync";
 import ProgressBar from "@/components/ProgressBar";
 
 function totalLessonsInTrack(trackId: string) {
@@ -11,7 +12,16 @@ function totalLessonsInTrack(trackId: string) {
 }
 
 export default function ProgressPage() {
-  const { completed, quizScores, ready, resetAll } = useProgress();
+  const {
+    completed,
+    quizScores,
+    ready,
+    resetAll,
+    syncName,
+    setSyncName,
+    lastSyncAt,
+    syncNow,
+  } = useProgress();
 
   const allKeys = [
     ...new Set([
@@ -48,6 +58,41 @@ export default function ProgressPage() {
       <p className="mt-2 text-slate-500">
         ข้อมูลบันทึกอยู่ในเบราว์เซอร์ของคุณ (localStorage) — ไม่มีบัญชี ไม่มีล็อกอิน
       </p>
+
+      {isSyncEnabled && (
+        <div className="mt-6 rounded-2xl border border-slate-200 bg-white p-5">
+          <div className="flex flex-wrap items-end gap-4">
+            <div className="flex-1">
+              <label className="block text-sm font-semibold text-slate-700">
+                ชื่อของคุณ
+              </label>
+              <p className="mb-2 text-xs text-slate-500">
+                เพื่อให้เจ้าของเว็บรู้ว่าความคืบหน้านี้เป็นของใคร
+              </p>
+              <input
+                value={syncName}
+                onChange={(e) => setSyncName(e.target.value)}
+                placeholder="เช่น บอย"
+                className="w-full max-w-xs rounded-xl border border-slate-200 px-3 py-2 text-slate-800 outline-none focus:border-brand-400 focus:ring-2 focus:ring-brand-100"
+              />
+            </div>
+            <button
+              type="button"
+              onClick={syncNow}
+              className="rounded-xl bg-brand-600 px-4 py-2 text-sm font-semibold text-white transition hover:bg-brand-700"
+            >
+              ส่งความคืบหน้าตอนนี้
+            </button>
+          </div>
+          <p className="mt-3 text-xs text-slate-500">
+            {lastSyncAt ? (
+              <>✓ ซิงค์ล่าสุดเมื่อ {new Date(lastSyncAt).toLocaleString("th-TH")}</>
+            ) : (
+              <>ℹ️ ข้อมูลจะซิงค์อัตโนมัติเมื่อคุณทำบทเรียนเสร็จ</>
+            )}
+          </p>
+        </div>
+      )}
 
       {!ready ? (
         <p className="mt-8 text-slate-400">กำลังโหลด…</p>

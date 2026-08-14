@@ -9,10 +9,13 @@ RUN npm install --no-audit --no-fund
 # โค้ดทั้งหมด + build (ผลลัพธ์ออกใน out/)
 COPY . .
 
-# (ไม่บังคับ) เปลี่ยนรหัสผ่านเข้าเว็บตอน build
-#   docker compose build --build-arg NEXT_PUBLIC_SITE_PASSWORD="รหัสใหม่"
+# (ไม่บังคับ) ตั้งค่ารหัสผ่านเข้าเว็บ + URL ซิงค์เข้า Google Sheet
+#   docker compose build --build-arg NEXT_PUBLIC_SITE_PASSWORD="รหัสใหม่" \
+#                        --build-arg NEXT_PUBLIC_SHEET_ENDPOINT="https://script.google.com/macros/s/.../exec"
 ARG NEXT_PUBLIC_SITE_PASSWORD=""
 ENV NEXT_PUBLIC_SITE_PASSWORD=$NEXT_PUBLIC_SITE_PASSWORD
+ARG NEXT_PUBLIC_SHEET_ENDPOINT=""
+ENV NEXT_PUBLIC_SHEET_ENDPOINT=$NEXT_PUBLIC_SHEET_ENDPOINT
 
 RUN npm run build
 

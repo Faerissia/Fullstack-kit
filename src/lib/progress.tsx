@@ -6,9 +6,17 @@ import {
   useContext,
   useEffect,
   useMemo,
+  useRef,
   useState,
   type ReactNode,
 } from "react";
+import {
+  SYNC_LAST_KEY,
+  SYNC_NAME_KEY,
+  buildPayload,
+  isSyncEnabled,
+  sendToSheet,
+} from "./sync";
 
 const STORAGE_KEY = "fsk-progress-v1";
 const ACTIVE_TRACK_KEY = "fsk-active-track-v1";
@@ -31,6 +39,11 @@ type ProgressContextValue = {
   setCompleted: (trackId: string, lessonId: string, value: boolean) => void;
   setQuizScore: (trackId: string, lessonId: string, percent: number) => void;
   resetAll: () => void;
+  /** ซิงค์เข้า Google Sheet */
+  syncName: string;
+  setSyncName: (name: string) => void;
+  lastSyncAt: number | null;
+  syncNow: () => void;
 };
 
 const ProgressContext = createContext<ProgressContextValue | null>(null);
@@ -62,11 +75,16 @@ export function ProgressProvider({ children }: { children: ReactNode }) {
   });
   const [activeTrack, setActiveTrackState] = useState<string | null>(null);
   const [ready, setReady] = useState(false);
+  const [syncName, setSyncNameState] = useState<string>("");
+  const [lastSyncAt, setLastSyncAt] = useState<number | null>(null);
 
   useEffect(() => {
     setState(loadState());
     if (typeof window !== "undefined") {
       setActiveTrackState(window.localStorage.getItem(ACTIVE_TRACK_KEY));
+      setSyncNameState(window.localStorage.getItem(SYNC_NAME_KEY) || "");
+      const last = window.localStorage.getItem(SYNC_LAST_KEY);
+      setLastSyncAt(last ? Number(last) : null);
     }
     setReady(true);
   }, []);
@@ -134,6 +152,41 @@ export function ProgressProvider({ children }: { children: ReactNode }) {
     setState({ completed: {}, quizScores: {} });
   }, []);
 
+  const setSyncName = useCallback((name: string) => {
+    setSyncNameState(name);
+    if (typeof window !== "undefined") {
+      window.localStorage.setItem(SYNC_NAME_KEY, name);
+    }
+  }, []);
+
+  const doSync = useCallback(
+    (s: ProgressState, name: string) => {
+      if (!isSyncEnabled || !ready) return;
+      const payload = buildPayload(s.completed, s.quizScores, name);
+      sendToSheet(payload).then((ok) => {
+        if (ok) setLastSyncAt(Date.now());
+      });
+    },
+    [ready]
+  );
+
+  const syncNow = useCallback(() => {
+    doSync(state, syncName);
+  }, [doSync, state, syncName]);
+
+  // ซิงค์อัตโนมัติ (debounce) เมื่อ progress หรือชื่อเปลี่ยน
+  const debounceRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  useEffect(() => {
+    if (!ready || !isSyncEnabled) return;
+    if (debounceRef.current) clearTimeout(debounceRef.current);
+    debounceRef.current = setTimeout(() => {
+      doSync(state, syncName);
+    }, 4000);
+    return () => {
+      if (debounceRef.current) clearTimeout(debounceRef.current);
+    };
+  }, [state, syncName, ready, doSync]);
+
   const value = useMemo<ProgressContextValue>(
     () => ({
       ready,
@@ -146,6 +199,10 @@ export function ProgressProvider({ children }: { children: ReactNode }) {
       setCompleted,
       setQuizScore,
       resetAll,
+      syncName,
+      setSyncName,
+      lastSyncAt,
+      syncNow,
     }),
     [
       ready,
@@ -158,6 +215,10 @@ export function ProgressProvider({ children }: { children: ReactNode }) {
       setCompleted,
       setQuizScore,
       resetAll,
+      syncName,
+      setSyncName,
+      lastSyncAt,
+      syncNow,
     ]
   );
 

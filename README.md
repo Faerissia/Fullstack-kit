@@ -30,6 +30,30 @@ docker compose build --build-arg NEXT_PUBLIC_SITE_PASSWORD="รหัสให�
 > ⚠️ เป็น "ม่านบาง ๆ" ไม่ใช่ความปลอดภัยจริงจัง (เพราะเป็น static site ดู source เจารหัสได้)
 > เหมาะกันคนทั่วไปเข้ามาดู ไม่ได้กันแฮกเกอร์
 
+## 📊 ติดตามความคืบหน้าของผู้เรียน (ซิงค์เข้า Google Sheet)
+
+ปกติ progress เก็บในเบราว์เซอร์ของผู้เรียนเท่านั้น (เจ้าของเว็บมองไม่เห็น)
+ถ้าอยาก **ดูว่าผู้เรียนทำไปถึงไหน** ให้เปิดระบบซิงค์เข้า Google Sheet — เมื่อผู้เรียนทำบทเสร็จ/ทำ quiz
+ข้อมูลจะถูกส่งเข้า Sheet ของคุณอัตโนมัติ คุณเปิด Sheet ดูได้ทุกเมื่อ
+
+**ติดตั้ง (ทำครั้งเดียว):**
+1. สร้าง Google Sheet ใหม่ → เมนู **Extensions → Apps Script**
+2. ลบโค้ดเดิม วางโค้ดจาก `scripts/google-sheet-sync.gs` ทั้งหมด → บันทึก
+3. **Deploy → New deployment → Web app**
+   - Execute as: **Me** · Who has access: **Anyone** ← สำคัญ
+4. คัดลอก Web app URL (`https://script.google.com/macros/s/.../exec`)
+5. ตั้งค่าตอน build:
+   ```bash
+   NEXT_PUBLIC_SHEET_ENDPOINT="<URL>" npm run build
+   # Docker:
+   docker compose build --build-arg NEXT_PUBLIC_SHEET_ENDPOINT="<URL>"
+   ```
+
+เสร็จแล้ว Sheet จะมีชีต "Learners" แสดง: ชื่อ · % รวม · บทที่เสร็จ · คะแนน quiz · แยกตามสาย
+ผู้เรียนตั้งชื่อตัวเองได้ที่หน้า "ความคืบหน้า"
+
+> หากเว้นว่าง = ปิดระบบซิงค์ (ใช้งานแบบปกติ)
+
 ## 🧱 เทคโนโลยี
 
 - [Next.js 14](https://nextjs.org) (App Router, Static Export)
