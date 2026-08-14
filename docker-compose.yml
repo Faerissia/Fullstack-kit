@@ -1,6 +1,11 @@
 services:
   web:
-    build: .
+    build:
+      context: .
+      args:
+        # อ่านค่าจากไฟล์ .env (docker compose อ่านอัตโนมัติ) แล้วส่งเป็น build-arg
+        NEXT_PUBLIC_SITE_PASSWORD: ${NEXT_PUBLIC_SITE_PASSWORD:-fullstack2026}
+        NEXT_PUBLIC_SHEET_ENDPOINT: ${NEXT_PUBLIC_SHEET_ENDPOINT:-}
     container_name: fullstackkit
     ports:
       # เปลี่ยนพอร์ตฝั่งโฮสต์ได้ที่นี่ (host:container)

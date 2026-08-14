@@ -44,21 +44,33 @@ function doPost(e) {
   }
 }
 
-// (ไม่บังคับ) ดึงข้อมูลผู้เรียนทั้งหมดเป็น JSON — เผื่อใช้ภายหลัง
-function doGet() {
+// อ่านข้อมูลผู้เรียนทั้งหมด — รองรับ JSONP (?callback=xxx) เพื่ออ่านข้ามโดเมนได้
+//   ใช้สำหรับเว็บเช็คว่าข้อมูลที่ส่งไป "ถึง Sheet จริงหรือไม่"
+function doGet(e) {
+  var p = (e && e.parameter) || {};
+  var data = { learners: getLearners_() };
+  if (p.callback) {
+    // JSONP — โหลดผ่าน <script> ข้ามโดเมนได้โดยไม่ติด CORS
+    return ContentService.createTextOutput(
+      p.callback + "(" + JSON.stringify(data) + ")"
+    ).setMimeType(ContentService.MimeType.JAVASCRIPT);
+  }
+  return json_(data);
+}
+
+function getLearners_() {
   var ss = SpreadsheetApp.getActiveSpreadsheet();
   var sheet = ss.getSheetByName("Learners");
-  if (!sheet || sheet.getLastRow() < 2) return json_({ learners: [] });
+  if (!sheet || sheet.getLastRow() < 2) return [];
   var values = sheet.getDataRange().getValues();
   var headers = values.shift();
-  var learners = values.map(function (r) {
+  return values.map(function (r) {
     var o = {};
     headers.forEach(function (h, i) {
       o[h] = r[i];
     });
     return o;
   });
-  return json_({ learners: learners });
 }
 
 function ensureHeaders_(sheet) {

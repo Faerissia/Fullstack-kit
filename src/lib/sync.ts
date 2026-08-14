@@ -68,7 +68,7 @@ export function buildPayload(
 /**
  * ส่งข้อมูลเข้า Sheet — fire and forget
  * ใช้ mode: no-cors + text/plain เพื่อหลีกเลี่ยง CORS preflight
- * (POST ไปถึง Apps Script ได้ แต่อ่าน response ไม่ได้ ซึ่งไม่จำเป็น)
+ * (POST ไปถึง Apps Script ได้ แต่อ่าน response ไม่ได้ จึงใช้ verifySync ยืนยันแทน)
  */
 export async function sendToSheet(payload: SyncPayload): Promise<boolean> {
   if (!SHEET_ENDPOINT) return false;
@@ -86,4 +86,73 @@ export async function sendToSheet(payload: SyncPayload): Promise<boolean> {
   } catch {
     return false;
   }
+}
+
+export type SyncResult = {
+  status: "verified" | "sent" | "failed";
+  row?: Record<string, string>;
+};
+
+/**
+ * อ่านข้อมูลผู้เรียนกลับจาก Sheet ผ่าน JSONP (ข้ามโดเมนได้)
+ * คืน null ถ้าอ่านไม่ได้ (เช่น ยังไม่ได้ deploy doGet หรือเครือข่ายมีปัญหา)
+ */
+export function readLearners(): Promise<
+  { learners: Record<string, string>[] } | null
+> {
+  return new Promise((resolve) => {
+    if (!SHEET_ENDPOINT || typeof document === "undefined") {
+      resolve(null);
+      return;
+    }
+    const cb = "fskJsonp_" + Math.random().toString(36).slice(2);
+    const sep = SHEET_ENDPOINT.includes("?") ? "&" : "?";
+    const script = document.createElement("script");
+    let done = false;
+    const cleanup = () => {
+      done = true;
+      delete (window as unknown as Record<string, unknown>)[cb];
+      script.remove();
+    };
+    const timer = setTimeout(() => {
+      if (!done) {
+        cleanup();
+        resolve(null);
+      }
+    }, 8000);
+    (window as unknown as Record<string, unknown>)[cb] = (
+      data: { learners: Record<string, string>[] }
+    ) => {
+      clearTimeout(timer);
+      cleanup();
+      resolve(data || null);
+    };
+    script.onerror = () => {
+      clearTimeout(timer);
+      if (!done) {
+        cleanup();
+        resolve(null);
+      }
+    };
+    script.src =
+      SHEET_ENDPOINT + sep + "callback=" + cb + "&_=" + Date.now();
+    document.body.appendChild(script);
+  });
+}
+
+/**
+ * ส่ง progress แล้วยืนยันกลับว่าเข้า Sheet จริงไหม
+ * - verified: ส่งสำเร็จและเจอชื่อใน Sheet แล้ว
+ * - sent: โพสต์ไปแล้ว แต่อ่านคืนไม่ได้ (อาจยังไม่ได้ deploy เวอร์ชันใหม่ หรือซิงค์ช้า)
+ * - failed: ส่งไม่สำเร็จ (เช่น endpoint ผิด)
+ */
+export async function sendAndVerify(payload: SyncPayload): Promise<SyncResult> {
+  const sent = await sendToSheet(payload);
+  if (!sent) return { status: "failed" };
+  // รอให้ Apps Script เขียน Sheet เสร็จ แล้วอ่านกลับ
+  await new Promise((r) => setTimeout(r, 1500));
+  const data = await readLearners();
+  const row = data?.learners?.find((l) => l["ชื่อ"] === payload.name);
+  if (row) return { status: "verified", row };
+  return { status: "sent" };
 }

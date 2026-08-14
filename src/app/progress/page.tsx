@@ -21,6 +21,7 @@ export default function ProgressPage() {
     setSyncName,
     lastSyncAt,
     syncNow,
+    syncStatus,
   } = useProgress();
 
   const allKeys = [
@@ -79,18 +80,35 @@ export default function ProgressPage() {
             <button
               type="button"
               onClick={syncNow}
-              className="rounded-xl bg-brand-600 px-4 py-2 text-sm font-semibold text-white transition hover:bg-brand-700"
+              disabled={syncStatus.state === "sending"}
+              className="rounded-xl bg-brand-600 px-4 py-2 text-sm font-semibold text-white transition hover:bg-brand-700 disabled:bg-slate-300"
             >
-              ส่งความคืบหน้าตอนนี้
+              {syncStatus.state === "sending" ? "กำลังส่ง…" : "ส่งความคืบหน้าตอนนี้"}
             </button>
           </div>
-          <p className="mt-3 text-xs text-slate-500">
-            {lastSyncAt ? (
-              <>✓ ซิงค์ล่าสุดเมื่อ {new Date(lastSyncAt).toLocaleString("th-TH")}</>
-            ) : (
-              <>ℹ️ ข้อมูลจะซิงค์อัตโนมัติเมื่อคุณทำบทเรียนเสร็จ</>
+
+          {/* สถานะ */}
+          <div className="mt-3 text-sm">
+            {syncStatus.state === "sending" && (
+              <p className="text-slate-500">{syncStatus.label}</p>
             )}
-          </p>
+            {syncStatus.state === "verified" && (
+              <p className="font-medium text-green-600">{syncStatus.label}</p>
+            )}
+            {syncStatus.state === "sent" && (
+              <p className="font-medium text-amber-600">{syncStatus.label}</p>
+            )}
+            {syncStatus.state === "failed" && (
+              <p className="font-medium text-red-500">{syncStatus.label}</p>
+            )}
+            {syncStatus.state === "idle" && (
+              <p className="text-xs text-slate-500">
+                {lastSyncAt
+                  ? `✓ ซิงค์ล่าสุดเมื่อ ${new Date(lastSyncAt).toLocaleString("th-TH")}`
+                  : "ℹ️ ข้อมูลจะซิงค์อัตโนมัติเมื่อคุณทำบทเรียนเสร็จ"}
+              </p>
+            )}
+          </div>
         </div>
       )}
 

@@ -15,7 +15,7 @@ import {
   SYNC_NAME_KEY,
   buildPayload,
   isSyncEnabled,
-  sendToSheet,
+  sendAndVerify,
 } from "./sync";
 
 const STORAGE_KEY = "fsk-progress-v1";
@@ -44,6 +44,7 @@ type ProgressContextValue = {
   setSyncName: (name: string) => void;
   lastSyncAt: number | null;
   syncNow: () => void;
+  syncStatus: { state: "idle" | "sending" | "verified" | "sent" | "failed"; label: string };
 };
 
 const ProgressContext = createContext<ProgressContextValue | null>(null);
@@ -77,6 +78,10 @@ export function ProgressProvider({ children }: { children: ReactNode }) {
   const [ready, setReady] = useState(false);
   const [syncName, setSyncNameState] = useState<string>("");
   const [lastSyncAt, setLastSyncAt] = useState<number | null>(null);
+  const [syncStatus, setSyncStatus] = useState<{
+    state: "idle" | "sending" | "verified" | "sent" | "failed";
+    label: string;
+  }>({ state: "idle", label: "" });
 
   useEffect(() => {
     setState(loadState());
@@ -160,12 +165,37 @@ export function ProgressProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const doSync = useCallback(
-    (s: ProgressState, name: string) => {
+    async (s: ProgressState, name: string) => {
       if (!isSyncEnabled || !ready) return;
-      const payload = buildPayload(s.completed, s.quizScores, name);
-      sendToSheet(payload).then((ok) => {
-        if (ok) setLastSyncAt(Date.now());
-      });
+      const cleanName = name.trim();
+      if (!cleanName) {
+        setSyncStatus({
+          state: "failed",
+          label: "กรุณาตั้งชื่อของคุณก่อน ไม่งั้นไม่รู้ว่าเป็นใคร",
+        });
+        return;
+      }
+      setSyncStatus({ state: "sending", label: "กำลังส่งข้อมูล…" });
+      const payload = buildPayload(s.completed, s.quizScores, cleanName);
+      const result = await sendAndVerify(payload);
+      const now = Date.now();
+      setLastSyncAt(now);
+      if (result.status === "verified") {
+        setSyncStatus({
+          state: "verified",
+          label: `✓ ซิงค์สำเร็จ — พบข้อมูล "${cleanName}" ใน Sheet แล้ว`,
+        });
+      } else if (result.status === "sent") {
+        setSyncStatus({
+          state: "sent",
+          label: "✓ ส่งข้อมูลแล้ว แต่ยังยืนยันจาก Sheet ไม่ได้ (อาจต้อง deploy Apps Script เวอร์ชันล่าสุด)",
+        });
+      } else {
+        setSyncStatus({
+          state: "failed",
+          label: "✗ ส่งไม่สำเร็จ — เช็คว่า NEXT_PUBLIC_SHEET_ENDPOINT ถูกตั้งตอน build ไหม",
+        });
+      }
     },
     [ready]
   );
@@ -203,6 +233,7 @@ export function ProgressProvider({ children }: { children: ReactNode }) {
       setSyncName,
       lastSyncAt,
       syncNow,
+      syncStatus,
     }),
     [
       ready,
@@ -219,6 +250,7 @@ export function ProgressProvider({ children }: { children: ReactNode }) {
       setSyncName,
       lastSyncAt,
       syncNow,
+      syncStatus,
     ]
   );
 
