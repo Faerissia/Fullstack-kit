@@ -5,6 +5,7 @@ import { TRACKS } from "@/lib/curriculum";
 import { useProgress } from "@/lib/progress";
 import { isSyncEnabled } from "@/lib/sync";
 import ProgressBar from "@/components/ProgressBar";
+import MigrateOldDomain from "@/components/MigrateOldDomain";
 
 function totalLessonsInTrack(trackId: string) {
   const t = TRACKS.find((x) => x.id === trackId);
@@ -111,6 +112,8 @@ export default function ProgressPage() {
           </div>
         </div>
       )}
+
+      <MigrateOldDomain />
 
       {!ready ? (
         <p className="mt-8 text-slate-400">กำลังโหลด…</p>

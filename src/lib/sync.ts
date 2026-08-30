@@ -88,18 +88,25 @@ export async function sendToSheet(payload: SyncPayload): Promise<boolean> {
   }
 }
 
-export type SyncResult = {
-  status: "verified" | "sent" | "failed";
-  row?: Record<string, string>;
+export type HomeworkPayload = {
+  type: "homework";
+  name: string;
+  homeworkId: string;
+  homeworkTitle: string;
+  code: string;
+  isoTime: string;
+};
+
+export type SheetData = {
+  learners?: Record<string, string>[];
+  homework?: Record<string, string>[];
 };
 
 /**
- * อ่านข้อมูลผู้เรียนกลับจาก Sheet ผ่าน JSONP (ข้ามโดเมนได้)
+ * อ่านข้อมูลกลับจาก Sheet ผ่าน JSONP (ข้ามโดเมนได้)
  * คืน null ถ้าอ่านไม่ได้ (เช่น ยังไม่ได้ deploy doGet หรือเครือข่ายมีปัญหา)
  */
-export function readLearners(): Promise<
-  { learners: Record<string, string>[] } | null
-> {
+export function readSheetData(): Promise<SheetData | null> {
   return new Promise((resolve) => {
     if (!SHEET_ENDPOINT || typeof document === "undefined") {
       resolve(null);
@@ -120,9 +127,7 @@ export function readLearners(): Promise<
         resolve(null);
       }
     }, 8000);
-    (window as unknown as Record<string, unknown>)[cb] = (
-      data: { learners: Record<string, string>[] }
-    ) => {
+    (window as unknown as Record<string, unknown>)[cb] = (data: SheetData) => {
       clearTimeout(timer);
       cleanup();
       resolve(data || null);
@@ -140,6 +145,11 @@ export function readLearners(): Promise<
   });
 }
 
+export type SyncResult = {
+  status: "verified" | "sent" | "failed";
+  row?: Record<string, string>;
+};
+
 /**
  * ส่ง progress แล้วยืนยันกลับว่าเข้า Sheet จริงไหม
  * - verified: ส่งสำเร็จและเจอชื่อใน Sheet แล้ว
@@ -151,8 +161,63 @@ export async function sendAndVerify(payload: SyncPayload): Promise<SyncResult> {
   if (!sent) return { status: "failed" };
   // รอให้ Apps Script เขียน Sheet เสร็จ แล้วอ่านกลับ
   await new Promise((r) => setTimeout(r, 1500));
-  const data = await readLearners();
+  const data = await readSheetData();
   const row = data?.learners?.find((l) => l["ชื่อ"] === payload.name);
   if (row) return { status: "verified", row };
   return { status: "sent" };
+}
+
+export type HomeworkResult = {
+  status: "verified" | "sent" | "failed";
+  /** สถานะที่เจ้าของเว็บตั้งไว้ใน Sheet เช่น ส่งแล้ว/ผ่าน/ต้องแก้ */
+  checkedStatus?: string;
+  /** คอมเมนต์จากเจ้าของเว็บ (เขียนใน Sheet) */
+  feedback?: string;
+};
+
+/** ส่งการบ้านเข้า Sheet แล้วยืนยันกลับ (พร้อมอ่านคอมเมนต์ถ้ามี) */
+export async function sendHomeworkAndVerify(
+  payload: HomeworkPayload
+): Promise<HomeworkResult> {
+  if (!SHEET_ENDPOINT) return { status: "failed" };
+  try {
+    await fetch(SHEET_ENDPOINT, {
+      method: "POST",
+      mode: "no-cors",
+      headers: { "Content-Type": "text/plain;charset=utf-8" },
+      body: JSON.stringify(payload),
+    });
+  } catch {
+    return { status: "failed" };
+  }
+  await new Promise((r) => setTimeout(r, 1500));
+  const data = await readSheetData();
+  const row = data?.homework?.find(
+    (h) => h["รหัส"] === payload.homeworkId && h["ชื่อ"] === payload.name
+  );
+  if (row) {
+    return {
+      status: "verified",
+      checkedStatus: row["สถานะ"] || "",
+      feedback: row["คอมเมนต์"] || "",
+    };
+  }
+  return { status: "sent" };
+}
+
+/** อ่านผลตรวจล่าสุดของการบ้าน (โดยไม่ส่งใหม่) */
+export async function readHomeworkFeedback(
+  homeworkId: string,
+  name: string
+): Promise<HomeworkResult | null> {
+  const data = await readSheetData();
+  const row = data?.homework?.find(
+    (h) => h["รหัส"] === homeworkId && h["ชื่อ"] === name
+  );
+  if (!row) return null;
+  return {
+    status: "verified",
+    checkedStatus: row["สถานะ"] || "",
+    feedback: row["คอมเมนต์"] || "",
+  };
 }

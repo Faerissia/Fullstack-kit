@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useState } from "react";
 import { useProgress, useTrackStats } from "@/lib/progress";
+import { hasHomework } from "@/lib/homework";
 import ProgressBar from "./ProgressBar";
 import TrackIcon from "./TrackIcon";
 import type { Track, Lesson } from "@/lib/types";
@@ -126,11 +127,19 @@ export default function CurriculumView({
                           </span>
                           <div className="flex-1">
                             <p
-                              className={`text-sm font-medium ${
+                              className={`flex items-center gap-1.5 text-sm font-medium ${
                                 done2 ? "text-slate-500" : "text-slate-800"
                               }`}
                             >
                               {l.title}
+                              {hasHomework(l.id) && (
+                                <span
+                                  title="บทนี้มีการบ้าน"
+                                  className="text-xs"
+                                >
+                                  📝
+                                </span>
+                              )}
                             </p>
                             <p className="text-xs text-slate-400">
                               ⏱️ ~{l.duration} นาที

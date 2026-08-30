@@ -7,6 +7,8 @@ import Quiz from "@/components/Quiz";
 import CompleteButton from "@/components/CompleteButton";
 import LessonIcon from "@/components/LessonIcon";
 import { lessonIconUrl } from "@/lib/lessonIcons";
+import { getHomeworkForLesson } from "@/lib/homework";
+import HomeworkCard from "@/components/HomeworkCard";
 import type { Metadata } from "next";
 
 export function generateStaticParams() {
@@ -51,6 +53,7 @@ export default function LessonPage({
   if (!track || !lesson) notFound();
 
   const mod = getModuleOfLesson(params.trackId, params.lessonId);
+  const homework = getHomeworkForLesson(params.lessonId);
 
   return (
     <div className="mx-auto max-w-3xl px-4 py-8">
@@ -107,6 +110,13 @@ export default function LessonPage({
             lessonId={lesson.id}
             questions={lesson.quiz}
           />
+        </div>
+      )}
+
+      {/* homework */}
+      {homework && (
+        <div className="mt-8">
+          <HomeworkCard homework={homework} />
         </div>
       )}
 

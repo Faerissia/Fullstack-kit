@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta name="robots" content="noindex" />
+<title>ย้ายข้อมูลความคืบหน้า — Fullstack Kit</title>
+<style>
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; min-height: 100vh; display: flex; align-items: center; justify-content: center;
+    font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+    background: #f8fafc; color: #0f172a; padding: 16px;
+  }
+  .card {
+    width: 100%; max-width: 560px; background: #fff; border: 1px solid #e2e8f0;
+    border-radius: 16px; padding: 24px;
+  }
+  h1 { font-size: 20px; margin: 0 0 8px; }
+  p { font-size: 14px; color: #64748b; margin: 0 0 12px; line-height: 1.6; }
+  textarea {
+    width: 100%; height: 160px; font-family: ui-monospace, monospace; font-size: 12px;
+    border: 1px solid #cbd5e1; border-radius: 12px; padding: 10px; color: #334155;
+    background: #f8fafc; resize: vertical;
+  }
+  button {
+    margin-top: 10px; width: 100%; border: 0; border-radius: 12px; padding: 10px 16px;
+    background: #7c3aed; color: #fff; font-size: 14px; font-weight: 600; cursor: pointer;
+  }
+  button:hover { background: #6d28d9; }
+  .ok { color: #16a34a; font-weight: 600; }
+  .empty { color: #d97706; font-weight: 600; }
+  .status { font-size: 13px; min-height: 18px; margin-top: 8px; }
+</style>
+</head>
+<body>
+<div class="card">
+  <h1>📦 ย้ายข้อมูลความคืบหน้า</h1>
+  <p id="desc">
+    หน้านี้อ่านความคืบหน้า (localStorage) ของเว็บเดิมเพื่อย้ายไปยัง
+    fullstack.paoterm.com
+  </p>
+  <textarea id="data" readonly placeholder="…"></textarea>
+  <button id="copy" type="button">คัดลอกข้อมูล</button>
+  <p class="status" id="status"></p>
+</div>
+
+<script>
+(function () {
+  "use strict";
+
+  /** อ่านเฉพาะ key ของ Fullstack Kit (นำหน้าด้วย fsk-) */
+  function collect() {
+    var out = {};
+    try {
+      for (var i = 0; i < localStorage.length; i++) {
+        var k = localStorage.key(i);
+        if (k && k.indexOf("fsk-") === 0) out[k] = localStorage.getItem(k);
+      }
+    } catch (e) { /* localStorage อาจถูก block */ }
+    return out;
+  }
+
+  var data = collect();
+  var qs = new URLSearchParams(location.search);
+  var target = qs.get("target") || "";
+  var transfer = qs.get("transfer") === "1";
+  var isHttpsTarget = /^https:\/\/[a-z0-9.-]+(:\d+)?$/i.test(target);
+
+  var $data = document.getElementById("data");
+  var $status = document.getElementById("status");
+  var $copy = document.getElementById("copy");
+
+  // โหมดอัตโนมัติ: ถูกฝังเป็น iframe จากเว็บใหม่ → postMessage กลับทันที
+  if (transfer && isHttpsTarget && window.parent !== window) {
+    window.parent.postMessage(
+      { type: "fsk-migrate", data: data },
+      target
+    );
+    document.getElementById("desc").textContent =
+      "กำลังส่งข้อมูลไปยัง " + target + " … ถ้าไม่มีอะไรเกิดขึ้น ให้ปิดหน้าต่างนี้แล้วกลับไปที่หน้าเว็บหลัก";
+    $copy.style.display = "none";
+    $data.style.display = "none";
+    return;
+  }
+
+  // โหมด manual: แสดง JSON ให้คัดลอกเอง
+  if (Object.keys(data).length === 0) {
+    $data.value = "";
+    $data.placeholder = "ไม่พบข้อมูลเก่าในเบราว์เซอร์นี้";
+    $status.innerHTML =
+      '<span class="empty">⚠️ ไม่พบข้อมูลความคืบหน้าเดิม — ลองเปิดหน้านี้ด้วยเบราว์เซอร์/อุปกรณ์เดิมที่ใช้เรียน</span>';
+    $copy.disabled = true;
+    $copy.style.background = "#cbd5e1";
+    return;
+  }
+
+  $data.value = JSON.stringify(data, null, 2);
+  $copy.addEventListener("click", function () {
+    $data.select();
+    var ok = false;
+    try { ok = document.execCommand("copy"); } catch (e) {}
+    if (!ok && navigator.clipboard) {
+      navigator.clipboard.writeText($data.value).then(
+        function () {
+          $status.innerHTML = '<span class="ok">✓ คัดลอกแล้ว ไปวางที่หน้าความคืบหน้าของเว็บใหม่ได้เลย</span>';
+        },
+        function () { $status.textContent = "คัดลอกไม่สำเร็จ — ลองเลือกข้อความแล้วกด Ctrl+C เอง"; }
+      );
+      return;
+    }
+    $status.innerHTML = ok
+      ? '<span class="ok">✓ คัดลอกแล้ว ไปวางที่หน้าความคืบหน้าของเว็บใหม่ได้เลย</span>'
+      : "คัดลอกไม่สำเร็จ — ลองเลือกข้อความแล้วกด Ctrl+C เอง";
+  });
+})();
+</script>
+</body>
+</html>
